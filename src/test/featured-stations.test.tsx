@@ -36,4 +36,21 @@ describe('Local station featured browsing', () => {
     fireEvent.pointerUp(area, { clientX: 160, clientY: 350 });
     expect(screen.getByRole('heading', { name: 'Galaxy FM' })).toBeInTheDocument();
   });
+  it.each(['lesson', 'song'])('keeps featured %ss still with reduced motion and stops after a swipe', itemLabel => {
+    vi.useFakeTimers(); motion(true);
+    class Pointer extends MouseEvent { pointerId = 1; isPrimary = true; }
+    vi.stubGlobal('PointerEvent', Pointer);
+    const items = stations.map(item => ({ ...item, metadata: 'Featured content' }));
+    render(<FeaturedStations stations={items} label="Content" backdrop itemLabel={itemLabel} />);
+    act(() => vi.advanceTimersByTime(14000));
+    expect(screen.getByRole('heading', { name: 'CBS Emmanduso' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: `Play featured ${itemLabel}s` }));
+    const area = screen.getByRole('region', { name: 'Featured Content' });
+    fireEvent.pointerDown(area, { clientX: 250, clientY: 200 });
+    fireEvent.pointerUp(area, { clientX: 100, clientY: 205 });
+    act(() => vi.advanceTimersByTime(14000));
+    expect(screen.getByRole('heading', { name: 'Galaxy FM' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `Play featured ${itemLabel}s` })).toBeInTheDocument();
+    expect(document.querySelector('video')).toBeNull();
+  });
 });

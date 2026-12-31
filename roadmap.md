@@ -1,5 +1,9 @@
 # Repository import (Fresh-Teacher/fresh-teacher.github.io)
 
+# FreshTube and Fresh Music featured areas
+- [ ] Add matching swipeable, still-image featured areas using existing lessons and Ugandan music artwork.
+- [ ] Verify controls, navigation, phone/desktop appearance, tests and build checks.
+
 # Fresh TV and Radio featured areas
 - [x] Add FreshFlix-style featured areas with local Ugandan logos, swipe navigation and deliberate Watch/Listen actions.
 - [x] Verify station controls, navigation, phone/desktop appearance and build checks: 49 tests pass; desktop dragging and 360px touch swipes, loaded logos and both station destinations pass. Live stream playback and physical low-budget phones were not checked; preview emits an existing search-input hydration warning.

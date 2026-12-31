@@ -1056,6 +1056,7 @@ html[data-app="freshflix"] body { font-family: var(--font-sans); background-colo
 .freshflix-home { padding-top: var(--library-appbar-height); }
 .freshflix-logo-brand { transform: none; }
 .station-featured { border-radius: 1rem; margin-bottom: 2rem; }
+.content-featured { border-radius: 1rem; margin-bottom: 2rem; }
 .station-featured-glow { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 80% 35%, color-mix(in oklab, var(--primary) 25%, transparent), transparent 65%), var(--media-background); }
 .station-featured-brand { position: absolute; top: 18%; right: 5%; width: 40%; height: 50%; display: grid; place-items: center; }
 .station-featured-brand img { width: 100%; height: 100%; object-fit: contain; padding: 2rem; background: var(--media-foreground); border-radius: 1.5rem; }
