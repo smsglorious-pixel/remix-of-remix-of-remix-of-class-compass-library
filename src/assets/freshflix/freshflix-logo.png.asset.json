@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "8a837925-80b0-48b1-8f6d-dc8d0d6d9c17",
-  "project_id": "6b0fbdfe-ab71-4a26-83da-8436e788dd0c",
-  "url": "/__l5e/assets-v1/8a837925-80b0-48b1-8f6d-dc8d0d6d9c17/freshflix-logo.png",
-  "r2_key": "a/v1/6b0fbdfe-ab71-4a26-83da-8436e788dd0c/8a837925-80b0-48b1-8f6d-dc8d0d6d9c17/freshflix-logo.png",
-  "original_filename": "freshflix-logo.png",
-  "size": 75173,
   "content_type": "image/png",
-  "created_at": "2026-12-31T07:32:44Z"
+  "created_at": "2026-12-31T07:32:44Z",
+  "original_filename": "freshflix-logo.png",
+  "project_id": "51ee8389-7178-40d9-9912-9f11e7bfc0dc",
+  "r2_key": "a/v1/51ee8389-7178-40d9-9912-9f11e7bfc0dc/8a837925-80b0-48b1-8f6d-dc8d0d6d9c17/freshflix-logo.png",
+  "size": 75173,
+  "url": "/__l5e/assets-v1/8a837925-80b0-48b1-8f6d-dc8d0d6d9c17/freshflix-logo.png",
+  "version": 1
 }
