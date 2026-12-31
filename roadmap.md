@@ -1,5 +1,9 @@
 # Repository import (Fresh-Teacher/fresh-teacher.github.io)
 
+# Fresh TV and Radio featured areas
+- [x] Add FreshFlix-style featured areas with local Ugandan logos, swipe navigation and deliberate Watch/Listen actions.
+- [x] Verify station controls, navigation, phone/desktop appearance and build checks: 49 tests pass; desktop dragging and 360px touch swipes, loaded logos and both station destinations pass. Live stream playback and physical low-budget phones were not checked; preview emits an existing search-input hydration warning.
+
 # Independent Entertainment sections
 
 - [x] Fix the Radio counter destination, export legacy Eddy Kenzo/Kadongo Kamu bookmarks and include Music information pages in the sitemap; 60 focused tests pass, four Music pages render, both old bookmarks return 301 redirects, and all 3,363 sitemap pages have export entries.

@@ -4,7 +4,7 @@ import { tvCatalogOptions, needsInternationalTv } from '@/lib/live/catalog-optio
 import { CatalogError, MissingMusic } from '@/components/music/CatalogUI';
 import { LiveTvGuide } from '@/components/freshflix/LiveTvGuide';
 import { freshflixHead } from '@/lib/freshflix/page-meta';
-import { liveTvCountryCounts, validateLiveTvSearch, type LiveTvSearch } from '@/lib/freshflix/live-tv';
+import { defaultLiveTvChannel, liveTvCountryCounts, validateLiveTvSearch, type LiveTvSearch } from '@/lib/freshflix/live-tv';
 
 export const Route = createFileRoute('/tv/')({
   staticData: { sitemap: true },
@@ -16,6 +16,7 @@ export const Route = createFileRoute('/tv/')({
   head: () => freshflixHead({
     path: '/tv',
     title: 'Worldwide Live TV Channels — Fresh TV',
+    image: defaultLiveTvChannel.logo,
     description: `Browse ${[...liveTvCountryCounts.values()].reduce((sum, count) => sum + count, 0).toLocaleString('en-US')} public television streams worldwide by country and category, including Bukedde TV and TV West on Fresh TV.`,
   }),
   component: LiveTvPage,

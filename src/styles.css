@@ -1055,6 +1055,19 @@ html[data-app="freshflix"] body { font-family: var(--font-sans); background-colo
 .freshflix-wordmark { display: inline-flex; align-items: center; gap: .15rem; font-family: var(--font-display); font-weight: 800; letter-spacing: .02em; color: var(--freshflix-brand); line-height: 1; }
 .freshflix-home { padding-top: var(--library-appbar-height); }
 .freshflix-logo-brand { transform: none; }
+.station-featured { border-radius: 1rem; margin-bottom: 2rem; }
+.station-featured-glow { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 80% 35%, color-mix(in oklab, var(--primary) 25%, transparent), transparent 65%), var(--media-background); }
+.station-featured-brand { position: absolute; top: 18%; right: 5%; width: 40%; height: 50%; display: grid; place-items: center; }
+.station-featured-brand img { width: 100%; height: 100%; object-fit: contain; padding: 2rem; background: var(--media-foreground); border-radius: 1.5rem; }
+.station-featured .freshflix-featured-copy { width: 52%; position: relative; }
+.station-featured-initials { font-size: 5rem; font-weight: 800; color: var(--media-highlight); }
+.station-featured + .live-tv-page { padding-top: 0; }
+@media (max-width: 640px) {
+  .station-featured-brand { top: 28px; right: 20%; width: 60%; height: 180px; }
+  .station-featured-brand img { padding: 1rem; }
+  .station-featured .freshflix-featured-copy { width: 100%; padding-top: 240px; padding-bottom: 120px; }
+  .station-featured { min-height: 600px; }
+}
 .freshflix-nav-logo { display: block; width: min(100%, 185px); height: auto; max-height: 40px; object-fit: contain; object-position: left; }
 .freshflix-featured { position: relative; isolation: isolate; min-height: clamp(560px, 64vw, 700px); display: flex; align-items: flex-end; overflow: hidden; background: var(--media-background); color: var(--media-foreground); }
 .freshflix-featured-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; z-index: -2; }
