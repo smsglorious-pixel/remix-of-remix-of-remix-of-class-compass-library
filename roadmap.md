@@ -269,3 +269,10 @@
 - [x] Verify restored movies in browsing, search, saved lists and detail pages: 72 focused tests pass; desktop/360px search, detail source links, refresh and series navigation pass; build OK.
 - Broader FreshFlix checks: 333 pass; one unrelated educational static-export test fails for the old /freshflix/education/all address. No publishing/export files changed.
 - Actual Mobifliks playback availability was not confirmed; the restored detail page exposes its original provider source.
+
+# FreshFlix featured homepage
+- [x] Match the reference movie carousel and replace the navigation title with the uploaded logo and favicon.
+- [x] Verify carousel controls, loaded backdrops, movie navigation and desktop/phone appearance; 33 focused tests pass, including local browsing when TMDB is unavailable.
+- [ ] Live TMDB categories require the owner’s TMDB_API_KEY (not configured in this remix).
+
+- [x] Explain looping-video data, battery and low-end-phone risks; recommend photos and hold video pending the owner’s choice.

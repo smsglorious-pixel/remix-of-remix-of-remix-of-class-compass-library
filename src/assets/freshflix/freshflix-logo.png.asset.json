@@ -1,11 +1,11 @@
 {
-  "asset_id": "842704b8-cf3d-4027-9ece-26062d11f87f",
-  "content_type": "image/png",
-  "created_at": "2026-11-28T18:24:54Z",
+  "version": 1,
+  "asset_id": "8a837925-80b0-48b1-8f6d-dc8d0d6d9c17",
+  "project_id": "6b0fbdfe-ab71-4a26-83da-8436e788dd0c",
+  "url": "/__l5e/assets-v1/8a837925-80b0-48b1-8f6d-dc8d0d6d9c17/freshflix-logo.png",
+  "r2_key": "a/v1/6b0fbdfe-ab71-4a26-83da-8436e788dd0c/8a837925-80b0-48b1-8f6d-dc8d0d6d9c17/freshflix-logo.png",
   "original_filename": "freshflix-logo.png",
-  "project_id": "de7f8edc-eb63-42a3-96ef-1de574285d9e",
-  "r2_key": "a/v1/de7f8edc-eb63-42a3-96ef-1de574285d9e/842704b8-cf3d-4027-9ece-26062d11f87f/freshflix-logo.png",
   "size": 75173,
-  "url": "https://raw.githubusercontent.com/Fresh-Teacher/Assets/main/public/local-media/842704b8-cf3d-4027-9ece-26062d11f87f/freshflix-logo.png",
-  "version": 1
+  "content_type": "image/png",
+  "created_at": "2026-12-31T07:32:44Z"
 }
