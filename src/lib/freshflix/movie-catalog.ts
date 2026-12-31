@@ -253,7 +253,7 @@ async function buildHome(): Promise<HomeData> {
 /** A finite homepage: four featured VJs plus bounded shelves for every local genre. */
 const PRIORITY_VJ_SHELVES = 4;
 function splitHomeRows(data: HomeData) {
-  const keep = new Set(["Luganda Translated", "Luganda Series", ...TMDB_SHELVES.map((shelf) => shelf.title), ...data.vjs.slice(0, PRIORITY_VJ_SHELVES).map((vj) => vj.name)]);
+  const keep = new Set(["Luganda Translated", "Luganda Series", ...TMDB_SHELVES.map((shelf) => shelf.title), ...TRAILER_LISTS.map((shelf) => shelf.title), ...data.vjs.slice(0, PRIORITY_VJ_SHELVES).map((vj) => vj.name)]);
   return {
     priority: data.rows.filter((row) => keep.has(row.title)),
     rest: data.rows.filter((row) => !keep.has(row.title)),
@@ -362,27 +362,31 @@ export const getCategoryPage = validated((d) =>
     };
   });
 
-export const searchMedia = validated((d) => z.object({ q: z.string().max(100) }).parse(d), async ({ data }) => {
+export const searchMediaWithStatus = validated((d) => z.object({ q: z.string().max(100) }).parse(d), async ({ data }) => {
     const query = data.q.trim();
-    if (!query) return [] as MediaCardData[];
+    if (!query) return { cards: [] as MediaCardData[], unavailable: false };
 
     // Unified search: translated, original-language and TMDB results together.
     const localMatches = searchLugandaCatalog(query, 24);
     const translated = await resolveLugandaBatch(localMatches.map(({ movie }) => movie));
     const original = searchNonTranslatedCatalog(query, 24).map(localSearchCard);
     const series = searchLugandaSeries(query, 24);
-    if (MAASOKULUTIMBE_ONLY) return [...translated, ...original];
+    if (MAASOKULUTIMBE_ONLY) return { cards: [...translated, ...original], unavailable: false };
     let remote: MediaCardData[] = [];
+    let unavailable = false;
     try {
       const res = await tmdb("/search/multi", { query, include_adult: "false" });
       // Drop TMDB titles that already exist locally so each film appears once.
       remote = splitByVj(cards(res.results ?? [])).filter((m) =>
         m.kind !== "movie" ? !hasLocalSeries(m.title) : (!findLugandaStreams(m.title, m.year).length && !findNonTranslatedStreams(m.title, m.year).length));
     } catch {
-      remote = [];
+      unavailable = true;
     }
-    return [...translated, ...series, ...original, ...remote];
+    return { cards: [...translated, ...series, ...original, ...remote], unavailable };
   });
+
+export const searchMedia = async (input: Parameters<typeof searchMediaWithStatus>[0]) =>
+  (await searchMediaWithStatus(input)).cards;
 
 function localDetail(id: number): MediaDetail {
   const entry = findLocalMovie(id);

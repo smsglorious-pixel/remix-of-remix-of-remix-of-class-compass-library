@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Pause, Play, Star } from "lucide-react";
 import type { MediaCardData } from "@/lib/freshflix/movie-catalog";
@@ -27,6 +27,8 @@ function FeaturedSlide({ movie }: { movie: MediaCardData }) {
 export function FeaturedMovies({ movies }: { movies: MediaCardData[] }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const gesture = useRef<{ x: number; y: number; id: number } | null>(null);
+  const swiped = useRef(false);
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     setPlaying(!preference.matches);
@@ -42,7 +44,26 @@ export function FeaturedMovies({ movies }: { movies: MediaCardData[] }) {
   const movie = movies[index % movies.length];
   if (!movie) return null;
   const select = (next: number) => { setPlaying(false); setIndex((next + movies.length) % movies.length); };
-  return <section className="freshflix-featured" aria-label="Featured movies" aria-roledescription="carousel">
+  return <section className="freshflix-featured" aria-label="Featured movies" aria-roledescription="carousel"
+    style={{ touchAction: "pan-y pinch-zoom" }}
+    onPointerDown={event => {
+      swiped.current = false;
+      if (!event.isPrimary || event.button !== 0 || (event.target as Element).closest("button, a")) return;
+      gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    }}
+    onPointerUp={event => {
+      const start = gesture.current;
+      gesture.current = null;
+      if (!start || start.id !== event.pointerId || movies.length < 2) return;
+      const dx = event.clientX - start.x, dy = event.clientY - start.y;
+      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      swiped.current = true;
+      select(index + (dx < 0 ? 1 : -1));
+    }}
+    onPointerCancel={() => { gesture.current = null; }}
+    onClickCapture={event => { if (swiped.current) { event.preventDefault(); event.stopPropagation(); swiped.current = false; } }}
+    onDragStart={event => event.preventDefault()}>
     <FeaturedSlide key={`${movie.kind}-${movie.id}`} movie={movie} />
     {movies.length > 1 && <div className="freshflix-featured-controls">
       <div className="freshflix-featured-dots" aria-label="Choose a featured movie">

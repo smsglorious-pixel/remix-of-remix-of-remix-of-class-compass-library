@@ -10,6 +10,27 @@ function motion(reduced: boolean) {
 }
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 describe("Featured movie controls", () => {
+  it("swipes in both directions, stops autoplay and ignores vertical gestures", () => {
+    vi.useFakeTimers(); motion(false);
+    class Pointer extends MouseEvent {
+      pointerId = 1;
+      isPrimary = true;
+    }
+    vi.stubGlobal("PointerEvent", Pointer);
+    render(<FeaturedMovies movies={movies} />);
+    const carousel = screen.getByRole("region", { name: "Featured movies" });
+    fireEvent.pointerDown(carousel, { clientX: 250, clientY: 200 });
+    fireEvent.pointerUp(carousel, { clientX: 100, clientY: 205 });
+    expect(screen.getByRole("heading", { name: "Second movie" })).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(14000));
+    expect(screen.getByRole("heading", { name: "Second movie" })).toBeInTheDocument();
+    fireEvent.pointerDown(carousel, { clientX: 100, clientY: 200 });
+    fireEvent.pointerUp(carousel, { clientX: 250, clientY: 205 });
+    expect(screen.getByRole("heading", { name: "First movie" })).toBeInTheDocument();
+    fireEvent.pointerDown(carousel, { clientX: 100, clientY: 200 });
+    fireEvent.pointerUp(carousel, { clientX: 160, clientY: 350 });
+    expect(screen.getByRole("heading", { name: "First movie" })).toBeInTheDocument();
+  });
   it("does not automatically advance for reduced-motion visitors", () => {
     vi.useFakeTimers(); motion(true);
     render(<FeaturedMovies movies={movies} />);

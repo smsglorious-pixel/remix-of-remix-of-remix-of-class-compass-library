@@ -7,7 +7,7 @@ import { useMemo } from "react";
 import { homeQuery } from "@/lib/freshflix/home-query";
 import { ProgressiveShelves } from "@/components/freshflix/ProgressiveShelves";
 import { validateFeedSearch } from "@/lib/freshflix/feed";
-import { featuredSlides, homeRows } from "@/lib/freshflix/media-browsing";
+import { currentFeaturedSlides, homeRows } from "@/lib/freshflix/media-browsing";
 import { LandscapeRow } from "@/components/freshflix/LandscapeCard";
 import { VjFilterBar } from "@/components/freshflix/HomeInfiniteGrid";
 import { FeaturedMovies } from '@/components/freshflix/FeaturedMovies';
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/freshflix/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(homeQuery),
   head: ({ loaderData }) => ({
     ...freshflixHead({ path: '/freshflix', title: FRESHFLIX_TITLE, description: FRESHFLIX_DESCRIPTION,
-      image: loaderData?.rows.find(row => row.title === "Trending now")?.items.find(movie => movie.backdrop)?.backdrop ?? loaderData?.hero?.backdrop ?? null }),
+      image: currentFeaturedSlides(loaderData?.rows ?? [])[0]?.backdrop ?? loaderData?.hero?.backdrop ?? null }),
     scripts: [{ type: 'application/ld+json', children: jsonLd(freshflixHomeSchema()) }],
   }),
   component: Home,
@@ -53,11 +53,7 @@ export const Route = createFileRoute("/freshflix/")({
 function Home() {
   const { data: first } = useSuspenseQuery(homeQuery);
   const data = first;
-  const heroes = useMemo(() => {
-    const trending = data.rows.find((r) => r.title === "Trending now")?.items ?? [];
-    const live = trending.filter((m) => m.backdrop).slice(0, 7);
-    return live.length ? live : featuredSlides(data.rows);
-  }, [data.rows]);
+  const heroes = useMemo(() => currentFeaturedSlides(data.rows), [data.rows]);
   const rows = useMemo(() => homeRows(data.rows, heroes), [data.rows, heroes]);
   const lugandaRow = rows.find((r) => r.title === "Luganda Translated");
   return (

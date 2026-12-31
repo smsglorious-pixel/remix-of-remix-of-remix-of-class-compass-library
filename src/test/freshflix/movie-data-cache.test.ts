@@ -29,6 +29,18 @@ let catalog: typeof import('@/lib/freshflix/movie-catalog');
 beforeAll(async () => { catalog = await import('@/lib/freshflix/movie-catalog'); }, 60000);
 
 describe('Upstream movie cache', () => {
+  it('returns TMDB search cards and exposes failures without dropping local matches', async () => {
+    vi.stubEnv('TMDB_API_KEY', 'test-key');
+    const fetcher = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => ({ results: [{ id: 982003, title: 'Unique TMDB Movie', release_date: '2026-12-01', media_type: 'movie' }] }) });
+    vi.stubGlobal('fetch', fetcher);
+    const success = await catalog.searchMediaWithStatus({ data: { q: 'Unique TMDB Movie' } });
+    expect(success.unavailable).toBe(false);
+    expect(success.cards.some(card => card.id === 982003)).toBe(true);
+    fetcher.mockRejectedValue(new Error('Offline'));
+    const failure = await catalog.searchMediaWithStatus({ data: { q: 'Dr. Dolittle 2' } });
+    expect(failure.unavailable).toBe(true);
+    expect(failure.cards.some(card => card.title === 'Dr. Dolittle 2' && card.id < 0)).toBe(true);
+  });
   it('reuses successful requests and refreshes after ten minutes', async () => {
     vi.useFakeTimers();
     vi.stubEnv('TMDB_API_KEY', 'test-key');

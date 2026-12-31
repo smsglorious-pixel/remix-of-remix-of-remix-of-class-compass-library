@@ -10,7 +10,7 @@ vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: Record<string, unknown>) => ({ options, useSearch: () => mocks.params }),
   useNavigate: () => mocks.navigate,
 }));
-vi.mock("@/lib/freshflix/movie-api", () => ({ searchMedia: mocks.searchMedia, searchLocalCatalog: mocks.searchLocalCatalog }));
+vi.mock("@/lib/freshflix/movie-api", () => ({ searchMediaWithStatus: mocks.searchMedia, searchLocalCatalog: mocks.searchLocalCatalog }));
 vi.mock("@/components/freshflix/MediaCard", () => ({ MediaCard: ({ m }: { m: { title: string } }) => <span>{m.title}</span> }));
 vi.mock("@/components/freshflix/AdSenseBanner", () => ({ AdSenseBanner: () => null }));
 
@@ -24,11 +24,17 @@ function setup() {
   render(<QueryClientProvider client={client}><Page /></QueryClientProvider>);
 }
 
-describe("Fresh TV search page", () => {
+describe("FreshFlix search page", () => {
+  it("shows the retry notice for a failed TMDB reply while keeping local results", async () => {
+    mocks.searchMedia.mockResolvedValue({ cards: [], unavailable: true });
+    setup();
+    expect(await screen.findByRole("button", { name: "Retry online search" })).toBeInTheDocument();
+    expect(screen.getAllByText("Dr. Dolittle 2").length).toBeGreaterThan(0);
+  });
   it("sends only the final remote query after 400ms of typing inactivity", async () => {
     vi.useFakeTimers();
     mocks.params.q = "";
-    mocks.searchMedia.mockResolvedValue([]);
+    mocks.searchMedia.mockResolvedValue({ cards: [], unavailable: false });
     setup();
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "do" } });
     await act(async () => { await vi.advanceTimersByTimeAsync(300); });
@@ -47,7 +53,7 @@ describe("Fresh TV search page", () => {
     expect(mocks.searchMedia).not.toHaveBeenCalled();
   });
   it("preserves the translated filter while typing a new query", async () => {
-    mocks.searchMedia.mockResolvedValue([]);
+    mocks.searchMedia.mockResolvedValue({ cards: [], unavailable: false });
     setup();
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "avengers" } });
     await waitFor(() => expect(mocks.navigate).toHaveBeenCalled());
@@ -55,7 +61,7 @@ describe("Fresh TV search page", () => {
     expect(navigation.search({ q: "dolittle", type: "translated" })).toEqual({ q: "avengers", type: "translated" });
   });
   it("keeps local matches after a successful empty online reply", async () => {
-    mocks.searchMedia.mockResolvedValue([]);
+    mocks.searchMedia.mockResolvedValue({ cards: [], unavailable: false });
     setup();
     await waitFor(() => expect(mocks.searchMedia).toHaveBeenCalled());
     await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
@@ -63,13 +69,13 @@ describe("Fresh TV search page", () => {
   });
   it('remembers a successful local-only search without online matches', async () => {
     vi.useFakeTimers();
-    mocks.searchMedia.mockResolvedValue([]);
+    mocks.searchMedia.mockResolvedValue({ cards: [], unavailable: false });
     setup();
     await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
     expect(JSON.parse(localStorage.getItem('freshflix-recent-searches') ?? '[]')).toContain('dolittle');
   });
   it("retries failed online search while retaining local matches", async () => {
-    mocks.searchMedia.mockRejectedValueOnce(new Error("Offline")).mockResolvedValue([]);
+    mocks.searchMedia.mockRejectedValueOnce(new Error("Offline")).mockResolvedValue({ cards: [], unavailable: false });
     setup();
     const retry = await screen.findByRole("button", { name: "Retry online search" });
     expect(screen.getAllByText("Dr. Dolittle 2").length).toBeGreaterThan(0);

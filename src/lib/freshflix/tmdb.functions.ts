@@ -71,6 +71,12 @@ export const searchMedia = createServerFn({ method: "GET" })
     const [studio, found] = await Promise.all([studioSearch(data.q), catalog.searchMedia({ data })]);
     return [...studio, ...(await arrangeCards(found))];
   });
+export const searchMediaWithStatus = createServerFn({ method: "GET" })
+  .inputValidator(pass<typeof catalog.searchMediaWithStatus>())
+  .handler(async ({ data }) => {
+    const [studio, found] = await Promise.all([studioSearch(data.q), catalog.searchMediaWithStatus({ data })]);
+    return { ...found, cards: [...studio, ...(await arrangeCards(found.cards))] };
+  });
 export const getDetail = createServerFn({ method: "GET" })
   .inputValidator(pass<typeof catalog.getDetail>())
   .handler(async ({ data }) => isStudioMovie(data.id) ? studioDetail(data.id, data.kind) : arrangeDetail(await catalog.getDetail({ data })));

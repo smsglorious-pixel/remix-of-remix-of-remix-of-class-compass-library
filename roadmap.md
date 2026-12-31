@@ -273,6 +273,8 @@
 # FreshFlix featured homepage
 - [x] Match the reference movie carousel and replace the navigation title with the uploaded logo and favicon.
 - [x] Verify carousel controls, loaded backdrops, movie navigation and desktop/phone appearance; 33 focused tests pass, including local browsing when TMDB is unavailable.
-- [ ] Live TMDB categories require the owner’s TMDB_API_KEY (not configured in this remix).
+- [x] Save the owner's TMDB key securely and confirm the public movie relay returns current trending movies.
+- [x] Verify current featured titles, swipe browsing, TMDB search and online-failure fallback: 52 focused tests pass; desktop/360px actual swipes, current trending titles, live trailer results and TMDB detail navigation pass. Build OK.
+- [ ] Publish the movie relay and deploy the refreshed GitHub Pages export (requires publishing and production repository deployment).
 
 - [x] Explain looping-video data, battery and low-end-phone risks; recommend photos and hold video pending the owner’s choice.

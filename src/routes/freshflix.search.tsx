@@ -7,7 +7,7 @@ import { CatalogError, MissingMusic } from '@/components/music/CatalogUI';
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Clock, RotateCw, Search, TrendingUp, X } from "lucide-react";
-import { searchLocalCatalog, searchMedia } from "@/lib/freshflix/movie-api";
+import { searchLocalCatalog, searchMediaWithStatus } from "@/lib/freshflix/movie-api";
 import { MediaCard } from "@/components/freshflix/MediaCard";
 import { AdSenseBanner } from "@/components/freshflix/AdSenseBanner";
 import { Button } from "@/components/freshflix/ui/button";
@@ -50,12 +50,13 @@ function SearchPage() {
   });
   const localCards = useMemo(() => local?.cards ?? [], [local]);
   const vjIntent = local?.vjIntent ?? null;
-  const { data = [], isFetching, isError, refetch } = useQuery({
+  const { data: online, isFetching, isError, refetch } = useQuery({
     queryKey: ["freshflix-search", remoteQuery],
-    queryFn: () => searchMedia({ data: { q: remoteQuery } }),
+    queryFn: () => searchMediaWithStatus({ data: { q: remoteQuery } }),
     enabled: canSearchRemote(remoteQuery) && remoteQuery === query,
     staleTime: 60_000,
   });
+  const data = online?.cards ?? [];
 
   useEffect(() => { setRecent(readFreshflixRecentSearches()); }, []);
   useEffect(() => { setText(q); }, [q]);
@@ -153,7 +154,7 @@ function SearchPage() {
         </div>
       )}
       {hasQuery && isFetching && <p role="status" className="mt-6 text-sm text-muted-foreground">Finding more movies and trailers…</p>}
-      {hasQuery && isError && !isFetching && (
+      {hasQuery && remoteQuery === query && (isError || online?.unavailable) && !isFetching && (
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <p role="alert" className="text-sm text-muted-foreground">Online results are unavailable right now. Showing movies from our catalog.</p>
           <Button type="button" variant="secondary" onClick={() => void refetch()}><RotateCw aria-hidden="true" />Retry online search</Button>

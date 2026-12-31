@@ -17,6 +17,8 @@ export const getCategoryPage = (i: Parameters<typeof Catalog.getCategoryPage>[0]
   STATIC ? catalog().then((m) => m.getCategoryPage(i)) : server.getCategoryPage(i);
 export const searchMedia = (i: Parameters<typeof Catalog.searchMedia>[0]) =>
   STATIC ? catalog().then((m) => m.searchMedia(i)) : server.searchMedia(i);
+export const searchMediaWithStatus = (i: Parameters<typeof Catalog.searchMediaWithStatus>[0]) =>
+  STATIC ? catalog().then((m) => m.searchMediaWithStatus(i)) : server.searchMediaWithStatus(i);
 export const getDetail = (i: Parameters<typeof Catalog.getDetail>[0]) =>
   STATIC ? catalog().then((m) => m.getDetail(i)) : server.getDetail(i);
 export const getLocalDetail = (i: Parameters<typeof Catalog.getLocalDetail>[0]) =>

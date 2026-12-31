@@ -11,7 +11,7 @@ vi.mock("@/data/freshflix/catalog-summary.json", async () => {
   return { default: buildCatalogSummary() };
 });
 
-import { dedupeAppend, detailRows, featuredSlides, mediaKey, releaseSearch, uniqueRows } from "@/lib/freshflix/media-browsing";
+import { currentFeaturedSlides, dedupeAppend, detailRows, featuredSlides, mediaKey, releaseSearch, uniqueRows } from "@/lib/freshflix/media-browsing";
 import {
   getFeaturedLugandaCatalog,
   getLugandaBadgeLabel,
@@ -38,6 +38,19 @@ const movie = (id: number, kind: "movie" | "tv" = "movie"): MediaCardData => ({
 });
 
 describe("Browsing variety", () => {
+  it("features current TMDB trailers and cinema titles before local fallback, without duplicates", () => {
+    const backdrop = (id: number) => ({ ...movie(id), backdrop: `/image-${id}.jpg` });
+    expect(currentFeaturedSlides([
+      { title: "Luganda Translated", items: [backdrop(-1)] },
+      { title: "Trending Trailers", items: [backdrop(1), backdrop(2)] },
+      { title: "Now Playing Trailers", items: [backdrop(1), backdrop(3)] },
+      { title: "Top Rated Trailers", items: [backdrop(4)] },
+    ]).map(item => item.id)).toEqual([1, 4, 2, 3]);
+  });
+  it("falls back to local photo slides when TMDB is unreachable", () => {
+    const local = { ...movie(-1), backdrop: "/local.jpg" };
+    expect(currentFeaturedSlides([{ title: "Luganda Translated", items: [local] }])).toEqual([local]);
+  });
   it("shows each movie only once across homepage categories, excluding the featured movie", () => {
     const rows = uniqueRows(
       [

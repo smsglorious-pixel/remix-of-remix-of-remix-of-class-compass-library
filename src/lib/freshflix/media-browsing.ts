@@ -35,6 +35,26 @@ function releaseTracker(initial: Release[] = []) {
 
 export type MediaRow = { title: string; items: MediaCardData[] };
 
+/** Current TMDB collections lead; the local catalog remains the offline fallback. */
+export function currentFeaturedSlides(rows: MediaRow[], limit = 7): MediaCardData[] {
+  const titles = ["Trending Trailers", "Trending now", "Now Playing Trailers", "Now playing in cinemas", "Popular Trailers", "Popular movies", "Top Rated Trailers", "Top rated films", "Coming Soon Trailers"];
+  const shelves = titles.map(title => rows.find(row => row.title === title)?.items ?? []);
+  const seen = new Set<string>();
+  const selected: MediaCardData[] = [];
+  const longest = Math.max(0, ...shelves.map(items => items.length));
+  for (let i = 0; i < longest && selected.length < limit; i++) {
+    for (const items of shelves) {
+      const item = items[i];
+      if (!item?.backdrop || selected.length >= limit) continue;
+      const key = `${item.kind}-${item.id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      selected.push(item);
+    }
+  }
+  return selected.length ? selected : featuredSlides(rows, limit);
+}
+
 export function homeRows(rows: MediaRow[], excluded: MediaCardData[] = []): MediaRow[] {
   const seen = [...excluded];
   return rows.flatMap((row) => {
