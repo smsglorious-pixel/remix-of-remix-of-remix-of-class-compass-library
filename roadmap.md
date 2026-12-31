@@ -263,3 +263,9 @@
 - [x] Match the Library instruction font, remove the heading below the shelves, and update the animation subtext.
 - [x] Verify desktop and 360px phone appearance, fallback and active animation captions; 12 focused tests pass and build is OK.
 - [ ] Fit the opened fallback book title, price and button (waiting for a screenshot identifying the book; current animation fallback has no button).
+
+# Restore Mobifliks movies
+- [x] Turn off the temporary imported-only restriction and refresh all catalog summaries: 5,643 movie cards.
+- [x] Verify restored movies in browsing, search, saved lists and detail pages: 72 focused tests pass; desktop/360px search, detail source links, refresh and series navigation pass; build OK.
+- Broader FreshFlix checks: 333 pass; one unrelated educational static-export test fails for the old /freshflix/education/all address. No publishing/export files changed.
+- Actual Mobifliks playback availability was not confirmed; the restored detail page exposes its original provider source.
